@@ -104,6 +104,19 @@ public partial class MainWindow
         UpdateBrowser();
     }
 
+    // Fills the command box for the current tab only; the user still presses Enter.
+    private bool InsertCommand(string command)
+    {
+        if (!string.IsNullOrWhiteSpace(Input.Text) && Input.Text != command &&
+            !Confirm("명령 입력란의 내용을 바꿀까요?\n\n" + command)) return false;
+        OnlyCurrent.IsChecked = true;
+        UpdateTargets();
+        Input.Text = command;
+        Input.CaretIndex = command.Length;
+        FocusCommands(this, new RoutedEventArgs());
+        return true;
+    }
+
     private void CloseBrowser(Tab tab)
     {
         if (tab.Browser is not { } browser) return;
@@ -165,6 +178,7 @@ public partial class MainWindow
             pane.CurrentTab = () => selected == active && selected.Browser == pane && BrowserHost.Content == pane &&
                 selected.Profile == pane.Profile && selected.Terminal.IsRunning && !closingTabs;
             pane.MayWrite = () => pane.CurrentTab() && CanUpload(selected);
+            pane.InsertCommand = command => pane.CurrentTab() && InsertCommand(command);
             pane.SaveNavigation = settings => SaveBrowserPreferences(selected, pane, settings);
             if (selected.StoredProfile?.SameTarget(profile) == true)
                 pane.ManageBookmarks = () =>

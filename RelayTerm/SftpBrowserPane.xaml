@@ -45,8 +45,7 @@
   <Border Grid.Row="1" Style="{StaticResource Field}" Padding="6,0,1,0" Margin="8,0">
    <DockPanel>
     <Button DockPanel.Dock="Right" Content="&#xE72A;" ToolTip="입력한 폴더로 이동 (Enter)" AutomationProperties.Name="경로 이동" Style="{StaticResource Nav}" Click="GoClick" x:Name="GoButton"/>
-    <Button DockPanel.Dock="Right" x:Name="Star" Padding="4,0" FontSize="18" Width="28" Click="EditBookmark"
-            Foreground="{DynamicResource Folder}" Content="☆" AutomationProperties.Name="현재 폴더 북마크"/>
+    <Button DockPanel.Dock="Right" x:Name="Star" Padding="4,0" FontSize="18" Width="28" Click="EditBookmark" Content="☆" AutomationProperties.Name="현재 폴더 북마크"/>
     <TextBox x:Name="PathBox" FontFamily="Cascadia Mono, Consolas, Malgun Gothic" ToolTip="절대 경로 또는 ~/하위 폴더를 입력하세요." AutomationProperties.Name="서버 경로" KeyDown="PathKey"/>
    </DockPanel>
   </Border>
@@ -55,7 +54,7 @@
    <Button x:Name="Follow" HorizontalAlignment="Left" Padding="4,3" FontSize="12" Click="FollowClick" AutomationProperties.Name="경로 동기화 모드"/>
   </DockPanel>
   <Border Grid.Row="3" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,1">
-   <Grid x:Name="DropArea" Background="Transparent">
+   <Grid x:Name="DropArea" Background="Transparent" PreviewMouseLeftButtonDown="ListDoubleClick">
     <ListBox x:Name="Files" SelectionMode="Extended" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Ink}"
              HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
              VirtualizingPanel.VirtualizationMode="Recycling" TextSearch.TextPath="Name" SelectionChanged="SelectionChanged"
@@ -106,6 +105,11 @@
      <ListBox.ContextMenu>
       <ContextMenu Opened="MenuOpened" Closed="MenuClosed">
        <MenuItem x:Name="OpenFolderItem" Header="폴더 열기" Click="OpenFolderClick"/>
+       <MenuItem x:Name="ViewItem" Header="보기 (메모장)" Click="ViewClick"/>
+       <MenuItem x:Name="EditItem" Header="편집 (vi)" Click="EditClick"/>
+       <MenuItem x:Name="ListArchiveItem" Header="압축 내용 보기" Click="ListArchiveClick"/>
+       <MenuItem x:Name="ExtractItem" Header="여기에 풀기" Click="ExtractClick"/>
+       <MenuItem x:Name="CompressItem" Header="선택 항목 압축…" Click="CompressClick"/>
        <MenuItem x:Name="DownloadItem" Header="다운로드…" Click="DownloadClick"/>
        <MenuItem x:Name="CopyPathItem" Header="경로 복사" Click="CopyClick"/>
        <Separator x:Name="SelectionSeparator"/>

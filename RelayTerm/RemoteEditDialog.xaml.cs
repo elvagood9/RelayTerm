@@ -2,7 +2,7 @@ using System.Windows;
 
 namespace RelayTerm;
 
-internal enum RemoteAction { Create, Rename, Delete }
+internal enum RemoteAction { Create, Rename, Delete, Compress }
 
 internal partial class RemoteEditDialog : Window
 {
@@ -39,22 +39,33 @@ internal partial class RemoteEditDialog : Window
         ApplyButton.Content = original == null ? "만들기" : "변경";
         ApplyButton.IsDefault = true;
         EntryName.Text = original?.Name ?? "";
+        bool compress = action == RemoteAction.Compress;
+        if (compress)
+        {
+            Title = "SFTP 압축";
+            Heading.Text = $"압축 파일 이름 (선택 {selected.Length:N0}개 · .tar.gz, .tar, .zip)";
+            ApplyButton.Content = "명령 입력";
+            EntryName.Text = (selected.Length == 1 ? selected[0].Name : "archive") + ".tar.gz";
+        }
         void Validate()
         {
             string name = EntryName.Text;
             bool unchanged = name == original?.Name;
             string? error = RemoteEdits.NameError(name) ??
                 (!unchanged && names.Contains(name) ? "같은 이름의 항목이 이미 있습니다." : null);
+            if (compress && error == null && !ShellCommands.CanCompress(name))
+                error = "이름은 .tar.gz, .tgz, .tar, .zip 중 하나로 끝나야 합니다.";
             Warning.Text = error ?? "";
             ApplyButton.IsEnabled = !unchanged && error == null;
         }
         EntryName.TextChanged += (_, _) => Validate();
         ApplyButton.IsEnabled = false;
+        if (compress) Validate();
         Loaded += (_, _) =>
         {
             EntryName.Focus();
-            int dot = EntryName.Text.LastIndexOf('.');
-            EntryName.Select(0, original is { IsDirectory: false } && dot > 0 ? dot : EntryName.Text.Length);
+            int dot = compress ? EntryName.Text.Length - ".tar.gz".Length : EntryName.Text.LastIndexOf('.');
+            EntryName.Select(0, (compress || original is { IsDirectory: false }) && dot > 0 ? dot : EntryName.Text.Length);
         };
     }
 

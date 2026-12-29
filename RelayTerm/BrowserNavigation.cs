@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 
@@ -45,7 +46,9 @@ internal partial class SftpBrowserPane
         Star.IsEnabled = CanSelect && directory == PathBox.Text && RemoteDirectory.SafePath(PathBox.Text);
         var mark = Profile.Sftp.Bookmarks.FirstOrDefault(item => item.Path == PathBox.Text);
         Star.Content = mark == null ? "☆" : "★";
-        Star.ToolTip = mark == null ? "현재 폴더를 북마크에 추가" : $"북마크 편집 · {mark.Name}";
+        // Fixed colors: theme accents are not yellow or gray in every theme.
+        Star.Foreground = mark == null ? Brushes.Gray : Brushes.Gold;
+        Star.ToolTip = mark == null ? "현재 폴더를 북마크에 추가" : $"북마크 삭제 · {mark.Name}";
     }
 
     private void SavePreferences(SftpSettings settings)
@@ -122,11 +125,13 @@ internal partial class SftpBrowserPane
         if (!Star.IsEnabled || directory == null) return;
         var marks = Profile.Sftp.Bookmarks.ToList();
         int index = marks.FindIndex(m => m.Path == directory);
-        var dialog = new BookmarkDialog(DialogOwner, marks, index, directory);
-        if (!ShowBookmarkDialog(dialog)) return;
-        if (dialog.Result == null) marks.RemoveAt(index);
-        else if (index < 0) marks.Add(dialog.Result);
-        else marks[index] = dialog.Result;
+        if (index >= 0) marks.RemoveAt(index);
+        else
+        {
+            var dialog = new BookmarkDialog(DialogOwner, marks, index, directory);
+            if (!ShowBookmarkDialog(dialog) || dialog.Result == null) return;
+            marks.Add(dialog.Result);
+        }
         SavePreferences(Profile.Sftp with { Bookmarks = [.. marks] });
     }
 

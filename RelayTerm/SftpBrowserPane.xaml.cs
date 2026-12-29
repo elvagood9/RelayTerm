@@ -352,6 +352,7 @@ internal partial class SftpBrowserPane : UserControl, IDisposable
         OpenFolderItem.IsEnabled = CanSelect && Files.SelectedItems.Count == 1 && Files.SelectedItem is Row { Entry.IsDirectory: true };
         CopyPathItem.IsEnabled = CanSelect && Files.SelectedItems.Count > 0;
         DownloadItem.IsEnabled = CanDownload;
+        UpdateCommandItems();
     }
     private void MenuClosed(object sender, RoutedEventArgs e)
     {
